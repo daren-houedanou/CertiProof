@@ -39,7 +39,7 @@ _SAFE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 # Résultat attendu de chaque fichier du kit de démonstration, quand on le dépose
 # dans l'espace Vérification (le registre réel répond).
 KIT_EXPECTED = {
-    "S1a": "ACCEPTÉ", "S1b": "ACCEPTÉ", "S2a": "REFUSÉ", "S2b": "REFUSÉ", "S2c": "REFUSÉ", "S2d": "REFUSÉ",
+    "S1a": "ACCEPTÉ", "S1b": "ACCEPTÉ", "S1c": "ACCEPTÉ", "S2a": "REFUSÉ", "S2e": "REFUSÉ", "S2b": "REFUSÉ", "S2c": "REFUSÉ", "S2d": "REFUSÉ",
     "S3a": "REFUSÉ", "S3b": "REFUSÉ", "S3c": "REFUSÉ", "S4": "REFUSÉ", "S5": "REFUSÉ", "S7": "REFUSÉ",
 }
 
@@ -194,7 +194,7 @@ def create_app(paths: Paths | None = None, *, status_lookup=None, results_dir: P
             flash(str(e), "error")
             return redirect(url_for("emission"))
         flash(f"Attestation {doc.doc_id} émise et signée ({doc.proof['signature']['alg']}). "
-              "Téléchargez le PDF et la preuve, puis testez-les dans l'onglet Vérification.", "ok")
+              "Téléchargez le PDF signé (la preuve y est jointe), puis testez-le dans l'onglet Vérification.", "ok")
         return redirect(url_for("emission", highlight=doc.doc_id))
 
     def _issued_file(doc_id: str, suffix: str) -> bytes:
@@ -210,12 +210,6 @@ def create_app(paths: Paths | None = None, *, status_lookup=None, results_dir: P
     def download_pdf(doc_id):
         return Response(_issued_file(doc_id, ".pdf"), mimetype="application/pdf",
                         headers={"Content-Disposition": f'attachment; filename="{doc_id}.pdf"'})
-
-    @app.get("/emission/<doc_id>.proof.json")
-    @login_required
-    def download_proof(doc_id):
-        return Response(_issued_file(doc_id, ".proof.json"), mimetype="application/json",
-                        headers={"Content-Disposition": f'attachment; filename="{doc_id}.proof.json"'})
 
     @app.post("/emission/<doc_id>/revoke")
     @login_required
@@ -347,6 +341,51 @@ def create_app(paths: Paths | None = None, *, status_lookup=None, results_dir: P
         flash("Panne du registre simulée : les vérifications donneront NON CONFIRMÉ."
               if app.config["REGISTRY_OFFLINE"] else "Registre de nouveau en ligne.", "ok")
         return redirect(request.referrer or url_for("demo"))
+
+    # ------------------------------------------------------------------
+    # Démonstration guidée (pour l'auditoire)
+    # ------------------------------------------------------------------
+    from . import guided
+
+    @app.get("/demo/guidee")
+    def guided_start():
+        return redirect(url_for("guided_step", n=0))
+
+    @app.get("/demo/guidee/<int:n>")
+    def guided_step(n):
+        if not 0 <= n < len(guided.STEPS):
+            abort(404)
+        return render_template("guided.html", steps=guided.STEPS, step=guided.STEPS[n], n=n,
+                               meta=guided.load_meta(paths))
+
+    @app.post("/demo/guidee/preparer")
+    @login_required
+    def guided_prepare():
+        _check_csrf()
+        guided.prepare(paths)
+        app.config["SERVICE"] = None
+        return redirect(url_for("guided_step", n=int(request.form.get("n", 1))))
+
+    @app.get("/demo/guidee/<int:n>/verifier")
+    def guided_verify(n):
+        if not 0 <= n < len(guided.STEPS) or "pdf" not in guided.STEPS[n]:
+            abort(404)
+        if guided.load_meta(paths) is None:
+            return jsonify({"error": "Démonstration non préparée"}), 409
+        step = guided.STEPS[n]
+        pdf, proof = guided.files_for(paths, step)
+        result = verifier.verify(pdf, proof, pki.load_trust_store(paths.trust_dir),
+                                 guided.make_lookup(paths, step["lookup"], lookup))
+        return jsonify(result.to_dict())
+
+    @app.get("/demo/guidee/media/<name>")
+    def guided_media(name):
+        if not _SAFE_NAME.match(name):
+            abort(404)
+        path = guided.guided_dir(paths) / name
+        if not path.is_file():
+            abort(404)
+        return send_file(path, max_age=0)
 
     # ------------------------------------------------------------------
     # Mesures
