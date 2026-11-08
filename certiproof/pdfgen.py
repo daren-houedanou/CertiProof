@@ -54,7 +54,7 @@ def generate_pdf(a: AttestationData) -> bytes:
     c.drawCentredString(w / 2, h - 4 * cm, a.issuer_name)
     c.setFont("Helvetica", 10)
     c.setFillColor(colors.grey)
-    c.drawCentredString(w / 2, h - 4.7 * cm, "Établissement fictif - document de démonstration CertiProof")
+    c.drawCentredString(w / 2, h - 4.7 * cm, "Document signé numériquement - authenticité vérifiable avec CertiProof")
 
     c.setFillColor(colors.black)
     c.setFont("Helvetica-Bold", 28)
@@ -80,7 +80,7 @@ def generate_pdf(a: AttestationData) -> bytes:
     c.setFillColor(colors.grey)
     c.drawString(2.5 * cm, 3 * cm, f"Identifiant du document : {a.doc_id}")
     c.drawString(2.5 * cm, 2.5 * cm,
-                 "Vérifiable avec son fichier de preuve CertiProof (.proof.json).")
+                 "Preuve CertiProof jointe à ce PDF (pièce jointe certiproof-proof.json).")
     c.drawRightString(w - 2.5 * cm, 3 * cm, "Le registraire")
 
     c.showPage()
