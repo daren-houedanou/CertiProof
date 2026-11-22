@@ -6,7 +6,6 @@ Une seule application Flask, plusieurs espaces :
 - Accueil : état de l'installation.
 - Émission : réservée au compte de l'établissement (émettre, télécharger, révoquer).
 - Vérification : ouverte à tous ; n'utilise que le magasin de confiance et l'API publique du registre.
-- Mesures : comparaison RSA-PSS / ECDSA (consultation libre, lancement réservé à l'établissement).
 - API publique du registre : `/api/registry/<doc_id>` (lecture seule, réponse signée).
 
 Le vérificateur interroge le registre par HTTP, comme s'il était sur une autre machine.
@@ -23,14 +22,13 @@ import re
 import secrets
 import threading
 import time
-from pathlib import Path
 
 from flask import (Flask, Response, abort, flash, g, jsonify, redirect, render_template, request, session,
                    url_for)
 from werkzeug.exceptions import HTTPException
 
 from . import __version__, pki, verifier
-from .config import DEFAULT_ISSUER_ID, DEFAULT_ISSUER_NAME, PROJECT_ROOT, Paths
+from .config import DEFAULT_ISSUER_ID, DEFAULT_ISSUER_NAME, Paths
 from .issuer import IssuerService
 from .pdfgen import DOC_TYPES
 from .registry import Registry
@@ -120,8 +118,7 @@ class LoginThrottle:
             self._failures.pop(key, None)
 
 
-def create_app(paths: Paths | None = None, *, status_lookup=None, results_dir: Path | None = None,
-               role: str = "complet") -> Flask:
+def create_app(paths: Paths | None = None, *, status_lookup=None, role: str = "complet") -> Flask:
     if role not in ROLES:
         raise ValueError(f"Rôle inconnu : {role}")
     paths = paths or Paths.default()
@@ -130,9 +127,6 @@ def create_app(paths: Paths | None = None, *, status_lookup=None, results_dir: P
         SECRET_KEY=_secret_key(paths), MAX_CONTENT_LENGTH=MAX_UPLOAD,
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_NAME="certiproof",
         PATHS=paths, SERVICE=None, ROLE=role,
-        # Les mesures lancées depuis l'interface vont dans data/ : elles n'écrasent pas les résultats
-        # de référence versionnés dans results/.
-        RESULTS_DIR=Path(results_dir) if results_dir else paths.root / "mesures",
     )
     lookup = status_lookup or verifier.http_status_lookup
     throttle = LoginThrottle()
@@ -381,37 +375,5 @@ def create_app(paths: Paths | None = None, *, status_lookup=None, results_dir: P
     def api_verify():
         result, _, _ = _run_verification()
         return jsonify(result.to_dict())
-
-    # ------------------------------------------------------------------
-    # Mesures
-    # ------------------------------------------------------------------
-    @app.get("/mesures")
-    def mesures():
-        # Mesures faites sur cette machine, sinon résultats de référence du dépôt
-        data, source = None, None
-        for d, label in ((app.config["RESULTS_DIR"], "local"), (PROJECT_ROOT / "results", "reference")):
-            p = d / "bench.json"
-            if p.exists():
-                try:
-                    data, source = json.loads(p.read_text(encoding="utf-8")), label
-                    break
-                except (OSError, ValueError):
-                    continue
-        return render_template("bench.html", data=data, source=source, results_dir=app.config["RESULTS_DIR"])
-
-    @app.post("/mesures")
-    @login_required
-    def mesures_run():
-        _check_csrf()
-        from . import bench
-
-        try:
-            n = max(10, min(int(request.form.get("n", 200)), 2000))
-        except ValueError:
-            n = 200
-        levels = (128, 192) if request.form.get("all_levels") else (128,)
-        bench.run(app.config["RESULTS_DIR"], levels=levels, n=n)
-        flash(f"Mesures terminées ({n} répétitions).", "ok")
-        return redirect(url_for("mesures"))
 
     return app

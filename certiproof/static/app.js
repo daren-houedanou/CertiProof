@@ -29,7 +29,7 @@
     });
   });
 
-  // Bouton désactivé pendant un traitement long (mesures, installation)
+  // Bouton désactivé pendant un traitement (installation, vérification)
   document.querySelectorAll("form[data-busy]").forEach(function (form) {
     form.addEventListener("submit", function () {
       var btn = form.querySelector("button[type=submit], button:not([type])");
