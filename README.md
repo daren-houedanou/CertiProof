@@ -73,7 +73,7 @@ Un assistant demande le nom de l'établissement, son identifiant et le mot de pa
 leurs certificats, le magasin de confiance du vérificateur et le registre SQLite.
 
 Tout est écrit dans `data/` (ou dans le dossier indiqué par `$CERTIPROOF_DATA`), qui est **exclu du dépôt** : clés
-privées (droits 0600), base, documents émis, mesures locales.
+privées (droits 0600), base, documents émis.
 
 ## Utilisation
 
@@ -84,7 +84,6 @@ privées (droits 0600), base, documents émis, mesures locales.
 | Accueil | tous | État de l'installation, certificats, dernières attestations |
 | Émission | compte de l'établissement | Émettre une attestation (RSA-PSS ou ECDSA), télécharger le PDF signé, révoquer |
 | Vérification | tous | Déposer un PDF signé : verdict, détail des contrôles, empreintes, structure du fichier, temps |
-| Mesures | consultation libre, lancement réservé à l'établissement | Comparer RSA-PSS et ECDSA (temps, tailles) et le coût de SHA-256 |
 
 Le vérificateur interroge le registre par HTTP (`/api/registry`), comme s'il était sur une autre machine : il n'a
 accès ni à la base ni aux clés.
@@ -167,8 +166,12 @@ python -m pytest                          # tests automatisés
 
 `scenarios` crée une PKI jetable dans `data/scenarios/` à chaque exécution (avec une fausse AC pour le scénario S4),
 sans toucher à l'installation réelle. Les résultats présents dans `results/` sont les **résultats de référence**,
-produits sur une machine Linux x86_64. Les mesures lancées depuis l'interface sont enregistrées dans `data/mesures/`
-et ne modifient pas `results/`.
+produits sur une machine Linux x86_64 : relancez `bench` sur votre machine pour le rapport, puisque les temps en
+dépendent.
+
+La comparaison RSA-PSS / ECDSA (temps de génération de clé, de signature et de vérification, tailles des signatures,
+des clés et des preuves) et le coût de SHA-256 sont produits par `bench`, en dehors de l'application, comme
+l'évaluation de sécurité.
 
 ## Conception
 
@@ -246,7 +249,7 @@ docs/captures/           captures d'écran
 
 ## Sécurité de l'application
 
-- **Séparation des droits** : seul le compte de l'établissement peut émettre, révoquer et lancer les mesures.
+- **Séparation des droits** : seul le compte de l'établissement peut émettre et révoquer.
   L'espace Vérification n'utilise que le magasin de confiance et l'API publique, en lecture seule, du registre.
 - Le vérificateur n'interroge le registre qu'**après** avoir validé le certificat et la signature, pour ne jamais
   contacter une adresse fournie par un tiers non reconnu.

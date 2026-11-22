@@ -16,7 +16,7 @@
   <div class="card stat"><div class="label">Révoquées</div><div class="value {{ 'ko' if n_revoked }}">{{ n_revoked }}</div></div>
 </div>
 
-<div class="grid-3" style="margin-top:20px">
+<div class="grid-2" style="margin-top:20px">
   <a class="card action-card" href="{{ url_for('emission') }}">
     <span class="ico">{{ icon("pen") }}</span>
     <h2>Émettre</h2>
@@ -26,11 +26,6 @@
     <span class="ico">{{ icon("shield") }}</span>
     <h2>Vérifier</h2>
     <p>Déposer un PDF signé et obtenir un verdict détaillé. Ouvert à tous.</p>
-  </a>
-  <a class="card action-card" href="{{ url_for('mesures') }}">
-    <span class="ico">{{ icon("chart") }}</span>
-    <h2>Mesures</h2>
-    <p>Comparer RSA-PSS et ECDSA : temps de signature, de vérification et tailles.</p>
   </a>
 </div>
 
