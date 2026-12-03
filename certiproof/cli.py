@@ -153,7 +153,7 @@ def main(argv=None) -> None:
 
     s = sub.add_parser("bench", help="Comparer RSA-PSS et ECDSA")
     s.add_argument("--out", default=str(PROJECT_ROOT / "results"))
-    s.add_argument("-n", type=int, default=200, help="Répétitions par mesure")
+    s.add_argument("-n", type=int, default=300, help="Répétitions par mesure")
     s.add_argument("--all-levels", action="store_true", help="Ajouter le niveau 192 bits (RSA 7680, lent)")
     s.set_defaults(func=cmd_bench)
 
