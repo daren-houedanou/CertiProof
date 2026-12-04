@@ -4,8 +4,24 @@ version = "1.0.0"
 description = "Vérification de diplômes et d'attestations par signatures numériques (RSA-PSS, ECDSA, SHA-256)"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
 authors = [{ name = "Daren HOUEDANOU" }, { name = "Fredy Loïc NGUE TCHANA" }]
 dependencies = ["cryptography>=42", "flask>=3.0", "reportlab>=4.0", "pypdfium2>=4.0"]
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Framework :: Flask",
+    "Topic :: Security :: Cryptography",
+    "Natural Language :: French",
+]
+
+[project.urls]
+"Code source" = "https://github.com/daren-houedanou/CertiProof"
+Rapport = "https://github.com/daren-houedanou/CertiProof/blob/main/docs/rapport/CertiProof_Rapport_final.pdf"
+
+[project.scripts]
+certiproof = "certiproof.cli:main"
 
 [project.optional-dependencies]
 test = ["pytest>=8.0"]

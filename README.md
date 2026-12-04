@@ -1,5 +1,10 @@
 # CertiProof
 
+[![Tests](https://github.com/daren-houedanou/CertiProof/actions/workflows/tests.yml/badge.svg)](https://github.com/daren-houedanou/CertiProof/actions/workflows/tests.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)
+![Signatures RSA-PSS et ECDSA](https://img.shields.io/badge/signatures-RSA--PSS%20%7C%20ECDSA-527B29)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
+
 **Vérification de diplômes et d'attestations par signatures numériques.**
 
 Un établissement signe une attestation une seule fois et remet **un seul fichier PDF**, dans lequel la preuve
@@ -7,6 +12,9 @@ Un établissement signe une attestation une seule fois et remet **un seul fichie
 vérificateur et obtient un verdict clair : **ACCEPTÉ**, **REFUSÉ** ou **NON CONFIRMÉ**.
 
 Projet du cours 8INF874 Cryptographie (UQAC, automne 2026). Équipe : Daren HOUEDANOU et Fredy Loïc NGUE TCHANA.
+
+📄 **Rapport final :** [docs/rapport/CertiProof_Rapport_final.pdf](docs/rapport/CertiProof_Rapport_final.pdf)
+(conception, évaluation de sécurité, comparaison RSA-PSS / ECDSA, limites et menace quantique).
 
 | Vérification d'une attestation authentique | Vérification d'une attestation modifiée |
 |---|---|
@@ -27,6 +35,8 @@ Projet du cours 8INF874 Cryptographie (UQAC, automne 2026). Équipe : Daren HOUE
 - [Sécurité de l'application](#sécurité-de-lapplication)
 - [Limites](#limites)
 - [Dépannage](#dépannage)
+- [Structure du dépôt](#structure-du-dépôt)
+- [Auteurs et licence](#auteurs-et-licence)
 
 ## Fonctionnement
 
@@ -281,3 +291,30 @@ docs/captures/           captures d'écran
 | `Address already in use` | Une autre instance tourne déjà : la fermer, ou `python -m certiproof serve --port 5003` |
 | Conflit `git pull` sur `results/` | `git checkout -- results/` puis `git pull` (fichiers régénérés par `scenarios` et `bench`) |
 | Repartir d'une installation vide | Arrêter l'application, supprimer le dossier `data/`, relancer |
+
+## Structure du dépôt
+
+```
+CertiProof/
+├── certiproof/          # application : cryptographie, PKI, preuve, registre, vérificateur, interface web
+├── outils/falsifier.py  # outil d'attaque indépendant (joue le rôle du fraudeur)
+├── tests/               # tests automatisés (pytest)
+├── scripts/             # création de la PKI avec la CLI OpenSSL
+├── results/             # résultats de référence du jeu d'essai et des mesures
+├── docs/
+│   ├── rapport/         # rapport final (PDF)
+│   └── captures/        # captures d'écran de l'application
+├── lancer.sh, lancer.bat
+├── pyproject.toml, requirements.txt
+└── CHANGELOG.md, LICENSE
+```
+
+Les clés privées, la base SQLite et les attestations émises sont créées dans `data/`, exclu du dépôt.
+
+## Auteurs et licence
+
+Daren HOUEDANOU et Fredy Loïc NGUE TCHANA, dans le cadre du cours 8INF874 Cryptographie enseigné par
+M. Oussama El Boujjadia (UQAC, automne 2026).
+
+Code distribué sous licence [MIT](LICENSE). Toutes les données (établissement, titulaires, autorité de certification)
+sont fictives.
