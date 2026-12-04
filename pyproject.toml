@@ -18,7 +18,6 @@ classifiers = [
 
 [project.urls]
 "Code source" = "https://github.com/daren-houedanou/CertiProof"
-Rapport = "https://github.com/daren-houedanou/CertiProof/blob/main/docs/rapport/CertiProof_Rapport_final.pdf"
 
 [project.scripts]
 certiproof = "certiproof.cli:main"

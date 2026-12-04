@@ -239,7 +239,7 @@ CertiProof/
 ├── scripts/             création de la PKI avec la CLI OpenSSL
 ├── tests/               tests pytest
 ├── results/             résultats de référence du jeu d'essai et des mesures
-├── docs/                rapport technique et captures d'écran
+├── docs/captures/       captures d'écran de l'application
 ├── lancer.sh            lancement en un clic (Linux, macOS)
 └── lancer.bat           lancement en un clic (Windows)
 ```
@@ -255,7 +255,6 @@ CertiProof/
 
 ## Documentation
 
-- [Rapport technique](docs/rapport/CertiProof_Rapport_final.pdf) : notions cryptographiques, conception, implémentation, évaluation de sécurité, comparaison RSA-PSS / ECDSA, limites et menace quantique.
 - [`results/`](results/) : résultats de référence du jeu d'essai et des mesures.
 
 ## Crédits
