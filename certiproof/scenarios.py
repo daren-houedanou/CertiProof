@@ -100,7 +100,7 @@ def build_scenarios(paths: Paths, out_dir: Path | None = None) -> list[Scenario]
     other = svc.issue(alg="ecdsa", doc_type="stage", holder="Bob Gagnon",
                       program="Laboratoire de sécurité, Chicoutimi", grade="Très satisfaisant", date="2026-08-30")
     revoked = svc.issue(alg="ecdsa", doc_type="reussite", holder="Chloé Bouchard",
-                        program="8INF874 Cryptographie", grade="A", date="2026-12-20")
+                        program="Maîtrise en informatique", grade="A", date="2026-12-20")
     svc.revoke(revoked.doc_id, "Erreur de saisie de la note")
 
     ec_data = AttestationData(doc_id=ec_doc.doc_id, issuer_name=svc.issuer_name, **ORIGINAL)
